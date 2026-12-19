@@ -1,0 +1,126 @@
+﻿<Window x:Class="KboPlayerManager.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="삼성 라이온즈 선수 관리" Height="600" Width="1000"
+        MinHeight="480" MinWidth="820"
+        WindowStartupLocation="CenterScreen">
+    <Window.CommandBindings>
+        <CommandBinding Command="Close" Executed="OnClose" />
+        <CommandBinding Command="Help" Executed="OnHelp" />
+    </Window.CommandBindings>
+    <Window.InputBindings>
+        <KeyBinding Gesture="Ctrl+N" Command="{Binding AddCommand}" />
+        <KeyBinding Gesture="Ctrl+E" Command="{Binding EditCommand}" />
+    </Window.InputBindings>
+
+    <DockPanel>
+        <!-- 메뉴 -->
+        <Menu DockPanel.Dock="Top" IsMainMenu="True">
+            <MenuItem Header="파일(_F)">
+                <MenuItem Header="끝내기(_X)" Command="Close" InputGestureText="Alt+F4" />
+            </MenuItem>
+            <MenuItem Header="선수(_P)">
+                <MenuItem Header="추가(_A)..." Command="{Binding AddCommand}" InputGestureText="Ctrl+N" />
+                <MenuItem Header="수정(_E)..." Command="{Binding EditCommand}" InputGestureText="Ctrl+E" />
+                <Separator />
+                <MenuItem Header="삭제(_D)" Command="{Binding RemoveCommand}" InputGestureText="Del" />
+            </MenuItem>
+            <MenuItem Header="도움말(_H)">
+                <MenuItem Header="프로그램 정보(_I)" Command="Help" />
+            </MenuItem>
+        </Menu>
+
+        <!-- 상태 표시줄 -->
+        <StatusBar DockPanel.Dock="Bottom">
+            <StatusBarItem Content="{Binding StatusText}" />
+            <StatusBarItem HorizontalAlignment="Right"
+                           Content="{Binding Players.Count}" ContentStringFormat="{}{0}명" />
+        </StatusBar>
+
+        <!-- 제목 -->
+        <Border DockPanel.Dock="Top" Background="{StaticResource LionsBlue}" Padding="16,10">
+            <TextBlock Text="⚾ 삼성 라이온즈 선수 관리" Foreground="White" FontSize="20" FontWeight="Bold" />
+        </Border>
+
+        <DockPanel Margin="16">
+            <!-- 선택한 선수의 사진과 정보 -->
+            <Border DockPanel.Dock="Right" Width="290" Margin="16,0,0,0" Padding="12"
+                    Background="{StaticResource PanelGray}" CornerRadius="6">
+                <DockPanel>
+                    <StackPanel DockPanel.Dock="Bottom">
+                        <TextBlock Text="{Binding SelectedPlayer.Name}" FontSize="22" FontWeight="Bold"
+                                   HorizontalAlignment="Center" />
+                        <TextBlock Text="{Binding SelectedPlayer.BackNumber, StringFormat=No. {0}}"
+                                   FontSize="16" HorizontalAlignment="Center"
+                                   Foreground="{StaticResource LionsBlue}" />
+                        <TextBlock Text="{Binding SelectedPlayer.Record}" TextWrapping="Wrap"
+                                   TextAlignment="Center" Margin="0,8,0,0" />
+                    </StackPanel>
+                    <Image Source="{Binding SelectedPlayer.ImageUrl}" Stretch="Uniform" Margin="0,0,0,12" />
+                </DockPanel>
+            </Border>
+
+            <!-- 검색 -->
+            <DockPanel DockPanel.Dock="Top" Margin="0,0,0,10">
+                <TextBlock Text="이름 검색" VerticalAlignment="Center" Margin="0,0,8,0" />
+                <Button DockPanel.Dock="Right" Content="초기화" Margin="8,0,0,0" Padding="12,3"
+                        Command="{Binding ClearFilterCommand}" />
+                <ComboBox DockPanel.Dock="Right" Width="90" Margin="8,0,0,0" VerticalContentAlignment="Center"
+                          ItemsSource="{Binding PositionFilters}"
+                          SelectedItem="{Binding PositionFilter}" />
+                <TextBox Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
+                         VerticalContentAlignment="Center" />
+            </DockPanel>
+
+            <!-- 버튼 -->
+            <UniformGrid DockPanel.Dock="Bottom" Columns="3" Margin="-4,10,-4,0">
+                <Button Content="추가" Command="{Binding AddCommand}" Margin="4,0" Padding="12,6" />
+                <Button Content="수정" Command="{Binding EditCommand}" Margin="4,0" Padding="12,6" />
+                <Button Content="삭제" Command="{Binding RemoveCommand}" Margin="4,0" Padding="12,6" />
+            </UniformGrid>
+
+            <!-- 선수 목록. Id와 ImageUrl은 출력하지 않으므로 열을 직접 지정 -->
+            <DataGrid ItemsSource="{Binding Players}"
+                      SelectedItem="{Binding SelectedPlayer}"
+                      SelectionChanged="OnSelectionChanged"
+                      AutoGenerateColumns="False" IsReadOnly="True"
+                      CanUserAddRows="False" CanUserDeleteRows="False"
+                      SelectionMode="Single" HeadersVisibility="Column"
+                      RowHeight="28" AlternatingRowBackground="{StaticResource PanelGray}"
+                      GridLinesVisibility="Horizontal" HorizontalGridLinesBrush="LightGray">
+                <DataGrid.InputBindings>
+                    <KeyBinding Key="Delete" Command="{Binding RemoveCommand}" />
+                </DataGrid.InputBindings>
+                <DataGrid.CellStyle>
+                    <Style TargetType="DataGridCell">
+                        <Setter Property="BorderThickness" Value="0" />
+                        <!-- 글자를 행의 세로 가운데에 배치 -->
+                        <Setter Property="Template">
+                            <Setter.Value>
+                                <ControlTemplate TargetType="DataGridCell">
+                                    <Border Background="{TemplateBinding Background}" Padding="6,0">
+                                        <ContentPresenter VerticalAlignment="Center" />
+                                    </Border>
+                                </ControlTemplate>
+                            </Setter.Value>
+                        </Setter>
+                        <!-- 선택된 행은 창이 비활성 상태여도 잘 보이도록 강조 -->
+                        <Style.Triggers>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter Property="Background" Value="{StaticResource LionsBlue}" />
+                                <Setter Property="Foreground" Value="White" />
+                            </Trigger>
+                        </Style.Triggers>
+                    </Style>
+                </DataGrid.CellStyle>
+                <DataGrid.Columns>
+                    <DataGridTextColumn Header="등번호" Binding="{Binding BackNumber}" Width="70" />
+                    <DataGridTextColumn Header="이름" Binding="{Binding Name}" Width="*" />
+                    <DataGridTextColumn Header="포지션" Binding="{Binding Position}" Width="*" />
+                    <DataGridTextColumn Header="투타" Binding="{Binding BatThrow}" Width="*" />
+                    <DataGridTextColumn Header="기록" Binding="{Binding Record}" Width="1.5*" />
+                </DataGrid.Columns>
+            </DataGrid>
+        </DockPanel>
+    </DockPanel>
+</Window>
